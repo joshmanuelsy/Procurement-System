@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Request for Service – DOST VI</title>
+  <style>
+    @page { size: A4 portrait; margin: 15mm 18mm; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 10pt;
+      background: #d0d0d0;
+      color: #000;
+      padding: 16px;
+    }
+
+    /* ── SHEET ── */
+    .sheet {
+      background: #fff;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 10mm 12mm 12mm 12mm;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.22);
+    }
+
+    /* ── ALL INPUTS ── */
+    input[type="text"],
+    input[type="date"],
+    textarea {
+      font-family: Arial, sans-serif;
+      font-size: 10pt;
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      padding: 1px 2px;
+      resize: none;
+      color: #000;
+    }
+    input:focus, textarea:focus { background: #eef4ff; }
+
+    /* ── CONTENTEDITABLE FIELDS ── */
+    [contenteditable] {
+      outline: none;
+      cursor: text;
+      border-radius: 2px;
+      min-width: 10px;
+      display: inline-block;
+    }
+    [contenteditable]:hover { background: #f5f5f5; }
+    [contenteditable]:focus { background: #eef4ff; }
+
+    /* ── HEADER TABLE ── */
+    .hdr-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000;
+      margin-bottom: 0;
+    }
+    .hdr-table td {
+      border: 1.5px solid #000;
+      padding: 5px 7px;
+      vertical-align: middle;
+    }
+    .hdr-left {
+      width: 32%;
+      font-size: 9pt;
+      line-height: 1.65;
+      vertical-align: middle;
+    }
+    .hdr-left .org-name { font-weight: bold; font-size: 9.5pt; }
+    .hdr-center {
+      width: 40%;
+      text-align: center;
+      vertical-align: middle;
+      padding: 8px 6px;
+    }
+    .hdr-center .rfs-title {
+      font-size: 22pt;
+      font-weight: bold;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      font-family: Arial, sans-serif;
+    }
+    .hdr-right {
+      width: 28%;
+      font-size: 9pt;
+      line-height: 1.8;
+      vertical-align: top;
+      padding: 6px 8px;
+    }
+    .hdr-right .code { font-weight: bold; display: block; }
+    .hdr-right .ital { font-style: italic; display: block; }
+
+    /* ── META ROW (Office/Section, RFS No, Date) ── */
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000;
+      border-top: none;
+      margin-bottom: 0;
+    }
+    .meta-table td {
+      border: 1.5px solid #000;
+      border-top: none;
+      padding: 4px 8px;
+      vertical-align: middle;
+    }
+    .meta-lbl { font-weight: bold; font-size: 10.5pt; }
+    .meta-date-lbl {
+      font-weight: bold;
+      font-size: 10.5pt;
+      white-space: nowrap;
+      width: 50px;
+    }
+
+    /* ── SECTION LABELS ── */
+    .section-lbl {
+      font-size: 10pt;
+      margin: 8px 0 4px 0;
+    }
+
+    /* ── EQUIPMENT TABLE (Section A) ── */
+    .equip-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      margin-bottom: 0;
+    }
+    .equip-table th, .equip-table td {
+      border: 1.5px solid #000;
+      padding: 3px 5px;
+      vertical-align: middle;
+    }
+    .equip-table th {
+      background: #e8e8e8;
+      font-weight: bold;
+      text-align: center;
+      font-size: 9.5pt;
+      line-height: 1.3;
+    }
+    .equip-table td:first-child { width: 32px; text-align: center; font-weight: bold; }
+    .equip-table tbody tr { height: 36px; }
+
+    /* ── SERVICE TABLE (Section B) ── */
+    .svc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+    }
+    .svc-table th, .svc-table td {
+      border: 1.5px solid #000;
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+    .svc-table th {
+      background: #e8e8e8;
+      font-weight: bold;
+      text-align: center;
+      font-size: 9.5pt;
+    }
+    .svc-table .col-type { width: 28%; }
+    .svc-table .col-desc { width: 72%; }
+    .svc-table .svc-body-row td { height: 200px; vertical-align: top; }
+    .svc-table textarea {
+      width: 100%;
+      height: 100%;
+      min-height: 190px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: Arial, sans-serif;
+      font-size: 10pt;
+      resize: none;
+      padding: 2px;
+    }
+    .svc-table textarea:focus { background: #eef4ff; }
+
+    /* ── SIGNATURE TABLE ── */
+    .sig-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      margin-top: 10px;
+    }
+    .sig-table th, .sig-table td {
+      border: 1.5px solid #000;
+      padding: 3px 6px;
+      vertical-align: middle;
+    }
+    .sig-table th {
+      background: #e8e8e8;
+      font-weight: bold;
+      text-align: center;
+      font-size: 9.5pt;
+    }
+    .sig-table .lbl-cell {
+      width: 100px;
+      font-weight: normal;
+      white-space: nowrap;
+    }
+    .sig-table tbody tr { height: 28px; }
+
+    /* ── BUTTONS ── */
+    .btn-group {
+      margin: 16px 0 8px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 8px 20px;
+      border: none; border-radius: 5px;
+      font-size: 13px; font-family: 'Segoe UI', Arial, sans-serif;
+      cursor: pointer; color: #fff; font-weight: 500;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:hover        { opacity: .87; transform: translateY(-1px); }
+    .btn-add          { background: #16a34a; }
+    .btn-remove       { background: #ef4444; }
+    .btn-print        { background: #2563eb; }
+    .btn-cancel       { background: #6b7280; }
+
+    /* ── PRINT ── */
+    @media print {
+      body { background: none !important; padding: 0 !important; }
+      .sheet { margin: 0; box-shadow: none; width: 100%; padding: 8mm 10mm; }
+      .btn-group { display: none !important; }
+      input, textarea {
+        border: none !important;
+        background: transparent !important;
+        color: #000 !important;
+        outline: none !important;
+      }
+      [contenteditable] { background: transparent !important; outline: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sheet">
+
+  <!-- ── HEADER ── -->
+  <table class="hdr-table">
+    <tr>
+      <td class="hdr-left">
+        <div contenteditable="true">Republic of the Philippines</div>
+        <div class="org-name" contenteditable="true">DEPARTMENT OF SCIENCE AND TECHNOLOGY</div>
+        <div class="org-name" contenteditable="true">Regional Office No. VI</div>
+        <div contenteditable="true">ISO 9001:2015&nbsp;&nbsp;ISO/IEC 17025:2017</div>
+      </td>
+      <td class="hdr-center">
+        <div class="rfs-title">REQUEST FOR SERVICE</div>
+      </td>
+      <td class="hdr-right">
+        <span class="code" contenteditable="true">FAS-PUR-F03</span>
+        <span class="ital" contenteditable="true">Revision 3</span>
+        <span class="ital" contenteditable="true">Eff. Date: 08 March 2024</span>
+        <span class="ital" contenteditable="true">RRG/jzo</span>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ── META ROW ── -->
+  <table class="meta-table">
+    <tr>
+      <td style="width:38%;">
+        <span class="meta-lbl">Office/Section&nbsp;&nbsp;</span>
+        <input type="text" id="office" value="Aklan PSTO">
+      </td>
+      <td style="width:32%;">
+        <span class="meta-lbl">RFS No&nbsp;&nbsp;</span>
+        <input type="text" id="rfs-no" placeholder="">
+      </td>
+      <td style="width:10%;" class="meta-date-lbl">Date:</td>
+      <td style="width:20%;">
+        <input type="date" id="rfs-date">
+      </td>
+    </tr>
+  </table>
+
+  <!-- ── SECTION A ── -->
+  <p class="section-lbl">A.&nbsp;&nbsp; I am requesting for repair of the following equipment:</p>
+  <table class="equip-table">
+    <thead>
+      <tr>
+        <th style="width:32px;">No</th>
+        <th>Name of Article/<br>Item/Equipment</th>
+        <th style="width:13%;">Location</th>
+        <th style="width:11%;">Property<br>No.</th>
+        <th style="width:16%;">Name of End<br>User</th>
+        <th style="width:26%;">Description of Defect</th>
+      </tr>
+    </thead>
+    <tbody id="equip-tbody"></tbody>
+  </table>
+
+  <!-- ── SECTION B ── -->
+  <p class="section-lbl" style="margin-top:10px;">B.&nbsp;&nbsp; I would like to request for the following service/s:</p>
+  <table class="svc-table">
+    <thead>
+      <tr>
+        <th class="col-type">Type</th>
+        <th class="col-desc">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="svc-body-row">
+        <td class="col-type">
+          <textarea id="svc-type"></textarea>
+        </td>
+        <td class="col-desc">
+          <textarea id="svc-desc"></textarea>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── SIGNATURE TABLE ── -->
+  <table class="sig-table">
+    <thead>
+      <tr>
+        <th class="lbl-cell">&nbsp;</th>
+        <th>NAME</th>
+        <th>DESIGNATION</th>
+        <th style="width:15%;">SIGNATURE</th>
+        <th style="width:15%;">DATE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="lbl-cell">Requested by:</td>
+        <td><input type="text" id="req-name"></td>
+        <td><input type="text" id="req-desig"></td>
+        <td><input type="text" id="req-sig"></td>
+        <td><input type="date" id="req-date"></td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Approved by:</td>
+        <td><input type="text" id="appr-name"></td>
+        <td><input type="text" id="appr-desig"></td>
+        <td><input type="text" id="appr-sig"></td>
+        <td><input type="date" id="appr-date"></td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Received by:</td>
+        <td><input type="text" id="recv-name"></td>
+        <td><input type="text" id="recv-desig"></td>
+        <td><input type="text" id="recv-sig"></td>
+        <td><input type="date" id="recv-date"></td>
+      </tr>
+    </tbody>
+  </table>
+
+</div><!-- /sheet -->
+
+<!-- ── BUTTONS ── -->
+<div class="btn-group">
+  <button class="btn btn-add"    onclick="addEquipRow()">➕ Add Row</button>
+  <button class="btn btn-remove" onclick="removeEquipRow()">➖ Remove Row</button>
+  <button class="btn btn-print"  onclick="window.print()">🖨️ Print Form</button>
+  <button class="btn btn-cancel" onclick="closeRFSForm()">✖ Cancel</button>
+</div>
+
+<script>
+  // ── Add equipment row ──
+  function addEquipRow() {
+    const tbody = document.getElementById('equip-tbody');
+    const idx   = tbody.rows.length + 1;
+    const tr    = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="text-align:center; vertical-align:middle;">${idx}</td>
+      <td><input type="text"></td>
+      <td><input type="text"></td>
+      <td><input type="text"></td>
+      <td><input type="text"></td>
+      <td><input type="text"></td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  // ── Remove last equipment row (min 1) ──
+  function removeEquipRow() {
+    const tbody = document.getElementById('equip-tbody');
+    if (tbody.rows.length > 1) tbody.deleteRow(tbody.rows.length - 1);
+  }
+
+  // ── Cancel: close modal or go back ──
+  function closeRFSForm() {
+    const overlay =
+      (window.parent && window.parent.document.getElementById('form-modal-ov')) ||
+      document.getElementById('form-modal-ov');
+    if (overlay) {
+      overlay.classList.remove('open');
+    } else if (window.history.length > 1) {
+      window.history.back();
+    }
+  }
+
+  // ── Init 5 default rows ──
+  // Called immediately (innerHTML injection) AND via window.onload (standalone)
+  function initRFSForm() {
+    const tbody = document.getElementById('equip-tbody');
+    if (!tbody || tbody.rows.length > 0) return;
+    for (let i = 1; i <= 5; i++) addEquipRow();
+  }
+
+  window.onload = initRFSForm;
+  initRFSForm();
+</script>
+</body>
+</html>

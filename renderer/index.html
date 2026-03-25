@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>DOST Request Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="app.css"/>
+  <style>
+    /* ── RECORDS WINDOW ── */
+    #records-ov {
+      display:none; position:fixed; inset:0;
+      background:rgba(6,10,20,.82); backdrop-filter:blur(6px);
+      z-index:8500; align-items:center; justify-content:center;
+    }
+    #records-ov.open { display:flex; }
+
+    .records-win {
+      background:#fff; border-radius:16px;
+      width:98vw; max-width:1560px; height:92vh;
+      display:flex; flex-direction:column; overflow:hidden;
+      animation:mIn .24s cubic-bezier(.34,1.56,.64,1);
+      box-shadow:0 24px 60px rgba(0,0,0,.38);
+    }
+
+    .rec-header {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:8px 16px; border-bottom:1px solid #e2e8f4;
+      background:#fff; flex-shrink:0;
+    }
+    .rec-header-left { display:flex; align-items:center; gap:10px; }
+    .rec-title { font-family:'Syne',sans-serif; font-weight:800; font-size:11px; color:#0d1321; }
+    .rec-subtitle { font-size:9px; color:#8492a6; margin-top:1px; }
+    #rec-summary {
+      font-size:11px; background:#eef1fb; color:#3b5285;
+      padding:3px 11px; border-radius:20px; font-weight:500;
+    }
+    .rec-close {
+      width:30px; height:30px; background:#f0f4f9; border:none;
+      border-radius:7px; font-size:14px; cursor:pointer; color:#64748b;
+      display:flex; align-items:center; justify-content:center; transition:background .14s;
+    }
+    .rec-close:hover { background:#ef4444; color:#fff; }
+
+    .rec-body { flex:1; overflow:auto; }
+    .rec-body::-webkit-scrollbar { width:5px; height:5px; }
+    .rec-body::-webkit-scrollbar-thumb { background:#c8d0e0; border-radius:3px; }
+
+    /* ── RECORDS TABLE ── */
+    .rec-table { width:100%; border-collapse:collapse; font-size:10.5px; font-family:'DM Sans',sans-serif; }
+
+    /* Sticky group header row */
+    .rec-table .grp-head th {
+      position:sticky; top:0; z-index:3;
+      padding:6px 8px; text-align:center;
+      font-size:11px; font-weight:700; border:1px solid #bbb;
+    }
+    .rec-table .grp-head .gh-req  { background:#d9e1f2; color:#1e3a5f; }
+    .rec-table .grp-head .gh-date { background:#ffc000; color:#3d2000; }
+    .rec-table .grp-head .gh-stat { background:#fff; color:#0d1321; }
+
+    /* Sticky sub-group row */
+    .rec-table .sub-head th {
+      position:sticky; top:28px; z-index:3;
+      padding:5px 6px; text-align:center;
+      font-size:10px; font-weight:700; border:1px solid #bbb;
+    }
+    .rec-table .sub-head .sh-req  { background:#d9e1f2; color:#1e3a5f; }
+    .rec-table .sub-head .sh-date { background:#fff2cc; color:#614700; }
+    .rec-table .sub-head .sh-fas  { background:#f8cbad; color:#6b2a0a; }
+    .rec-table .sub-head .sh-pc   { background:#ffccff; color:#4a0070; }
+    .rec-table .sub-head .sh-ro   { background:#ffccff; color:#4a0070; }
+    .rec-table .sub-head .sh-stat { background:#fff; }
+
+    /* Col headers */
+    .rec-table .col-head th {
+      position:sticky; top:56px; z-index:3;
+      padding:5px 6px; text-align:center;
+      font-size:9.5px; font-weight:600; letter-spacing:.3px;
+      border:1px solid #bbb; white-space:nowrap; line-height:1.3;
+    }
+    .rec-table .col-head .ch-req  { background:#d9e1f2; color:#c00000; font-weight:700; }
+    .rec-table .col-head .ch-date { background:#fff2cc; color:#614700; }
+    .rec-table .col-head .ch-fas  { background:#f8cbad; color:#6b2a0a; }
+    .rec-table .col-head .ch-pc   { background:#ffccff; color:#4a0070; }
+    .rec-table .col-head .ch-ro   { background:#ffccff; color:#4a0070; }
+    .rec-table .col-head .ch-stat { background:#fff2cc; color:#614700; }
+
+    /* Category section headers (PR / RFS) */
+    .rec-table .cat-pr  td { background:#d9e1f2; color:#1e3a5f; font-weight:700; font-size:11px; padding:6px 10px; border:1px solid #bbb; }
+    .rec-table .cat-rfs td { background:#e2efda; color:#1a4731; font-weight:700; font-size:11px; padding:6px 10px; border:1px solid #bbb; }
+
+    /* Data rows */
+    .rec-table tbody tr.data-row:hover { background:#f0f5ff !important; }
+    .rec-table tbody td {
+      padding:5px 7px; border:1px solid #e2e8f0;
+      vertical-align:middle; color:#0d1321; white-space:nowrap;
+    }
+    .rec-table tbody tr.data-row:nth-child(even) { background:#f9fbff; }
+
+    /* Spacer row between groups */
+    .rec-table .spacer td { height:8px; background:#eef1fb; border:none; }
+  </style>
+</head>
+<body>
+
+<!-- TITLEBAR -->
+<div class="titlebar">
+  <div class="tb-brand">
+    <div class="tb-logo">D6</div>
+  </div>
+  <div class="tb-drag"></div>
+  <div class="tb-controls">
+    <button id="btn-min">&#8211;</button>
+    <button id="btn-max">&#9633;</button>
+    <button id="btn-close" class="tb-close">&#10005;</button>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <nav class="sidenav">
+      <button class="navbtn active" data-p="dashboard">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+      <button class="navbtn" data-p="requests">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        All Requests
+      </button>
+      <button class="navbtn" data-p="forms">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Print Forms
+      </button>
+    </nav>
+    <div class="side-bottom">
+      <button class="btn-export" id="btn-export">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Excel
+      </button>
+      <div class="side-date" id="side-date"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section id="p-dashboard" class="page active">
+      <div class="pg-head">
+        <div><div class="pg-eye">Overview</div><h1 class="pg-h1">Dashboard</h1></div>
+        <div class="pg-actions">
+          <button class="btn-secondary" id="btn-view-records">📂 View Records</button>
+          <button class="btn-new" id="btn-add-dash">+ New Request</button>
+        </div>
+      </div>
+      <div class="tbl-card">
+        <div class="cc-head">
+          <span class="cc-title">Recent Entries</span>
+          <button class="link-btn" id="btn-view-all">View all →</button>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead><tr><th>Type</th><th>Number</th><th>Date</th><th>Details</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="recent-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL REQUESTS -->
+    <section id="p-requests" class="page">
+      <div class="pg-head">
+        <div><div class="pg-eye">Manage</div><h1 class="pg-h1">All Requests</h1></div>
+        <div class="pg-actions">
+          <button class="btn-secondary" id="btn-view-records-2">📂 View Records</button>
+          <button class="btn-new" id="btn-add-req">+ New Request</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="srch">
+          <svg class="srch-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="srch-inp" type="text" placeholder="Search details, number, requester…"/>
+        </div>
+        <select id="flt-type"><option value="">All Types</option><option value="PR">PR</option><option value="RFS">RFS</option></select>
+        <select id="flt-status">
+          <option value="">All Statuses</option>
+          <option value="Completed">Completed</option>
+          <option value="Pending">Pending</option>
+          <option value="Cancelled">Cancelled</option>
+          <option value="processed">Processing</option>
+        </select>
+      </div>
+      <div class="tbl-card">
+        <div class="tbl-scroll">
+          <table>
+            <thead><tr><th>#</th><th>Type</th><th>Number</th><th>Date</th><th>Details</th><th>Amount (PhP)</th><th>Requester</th><th>Fund Source</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="all-body"></tbody>
+          </table>
+        </div>
+        <div class="tbl-foot" id="tbl-foot"></div>
+      </div>
+    </section>
+
+    <!-- PRINT FORMS -->
+    <section id="p-forms" class="page">
+      <div class="pg-head"><div><div class="pg-eye">Documents</div><h1 class="pg-h1">Print Forms</h1></div></div>
+      <div class="forms-row">
+        <div class="form-card">
+          <div class="fc-icon" style="background:linear-gradient(135deg,#0072ff,#00c6ff)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <h2 class="fc-title">Purchase Request</h2>
+          <p class="fc-desc">Official PR form for PSTC-AKLAN. Fill in item details, quantities, and costs then print.</p>
+          <div class="fc-tags"><span class="tag">FAS-PUR-F02</span><span class="tag">Revision 3</span></div>
+          <button class="btn-open-form" id="btn-print-pr">Open &amp; Print →</button>
+        </div>
+        <div class="form-card">
+          <div class="fc-icon" style="background:linear-gradient(135deg,#00c896,#0072ff)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <h2 class="fc-title">Request for Service</h2>
+          <p class="fc-desc">Official RFS form for equipment repair and service requests. Includes all signatory fields.</p>
+          <div class="fc-tags"><span class="tag">FAS-PUR-F03</span><span class="tag">Revision 3</span></div>
+          <button class="btn-open-form" id="btn-print-rfs">Open &amp; Print →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ADD / EDIT MODAL  (full expanded fields)
+══════════════════════════════════════════ -->
+<div class="overlay" id="modal-ov">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-hd">
+      <div><div class="modal-title" id="modal-title">New Request</div><div class="modal-sub">Saved to local database</div></div>
+      <button class="modal-x" id="modal-x">✕</button>
+    </div>
+    <input type="hidden" id="edit-id"/>
+    <div class="modal-bd">
+
+      <!-- ── REQUEST INFO ── -->
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#0072ff;margin-bottom:8px;padding-bottom:4px;border-bottom:1.5px solid #d9e1f2;">📋 Request Info</div>
+      <div class="frow">
+        <div class="fld"><label>Type</label>
+          <select id="f-type">
+            <option value="PR">PR — Purchase Request</option>
+            <option value="RFS">RFS — Request for Service</option>
+          </select>
+        </div>
+        <div class="fld"><label>Number</label><input id="f-num" type="text" placeholder="e.g. AKL-2026-03-001"/></div>
+      </div>
+      <div class="frow">
+        <div class="fld"><label>Date</label><input id="f-date" type="date"/></div>
+        <div class="fld"><label>Requested By</label><input id="f-req" type="text" placeholder="Name or initials"/></div>
+      </div>
+      <div class="fld"><label>Details / Description</label><textarea id="f-det" rows="2" placeholder="Describe the request…"></textarea></div>
+      <div class="frow">
+        <div class="fld"><label>Amount (PhP)</label><input id="f-amt" type="number" placeholder="0.00" step="0.01" min="0"/></div>
+        <div class="fld"><label>Revised Amount (PhP)</label><input id="f-rev" type="number" placeholder="0.00" step="0.01" min="0"/></div>
+      </div>
+      <div class="frow">
+        <div class="fld"><label>Fund Source</label><input id="f-fund" type="text" placeholder="General Fund, Petty Cash…"/></div>
+        <div class="fld"><label>Submitted Online</label><input id="f-sub-online" type="text" placeholder="Date / notes"/></div>
+      </div>
+
+      <!-- ── DATE RECORD ── -->
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#b45309;margin:12px 0 8px;padding-bottom:4px;border-bottom:1.5px solid #fff2cc;">📅 Date Record</div>
+      <div class="frow">
+        <div class="fld"><label>Forwarded to RO / Through</label><input id="f-fro" type="text" placeholder="Date / courier"/></div>
+        <div class="fld"><label>Received by TO</label><input id="f-rto" type="text" placeholder="Date / notes"/></div>
+      </div>
+      <div class="frow">
+        <div class="fld"><label>Received by FAS</label><input id="f-rfas" type="text" placeholder="Date / notes"/></div>
+      </div>
+
+      <!-- ── FAS ── -->
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6b2a0a;margin:12px 0 8px;padding-bottom:4px;border-bottom:1.5px solid #f8cbad;">🗂 FAS</div>
+      <div class="frow">
+        <div class="fld"><label>Supplies Delivered</label><input id="f-fas-sup" type="text" placeholder="Date / notes"/></div>
+        <div class="fld"><label>Tracked Received</label><input id="f-fas-trk" type="text" placeholder="Date / notes"/></div>
+      </div>
+
+      <!-- ── PETTY CASH FUND (PSTO) ── -->
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#4a0070;margin:12px 0 8px;padding-bottom:4px;border-bottom:1.5px solid #ffccff;">💰 Petty Cash Fund</div>
+      <div class="frow">
+        <div class="fld"><label>RFQ Processed</label><input id="f-pc-rfq" type="text" placeholder="Date / notes"/></div>
+        <div class="fld"><label>Sales Invoice / ARE</label><input id="f-pc-inv" type="text" placeholder="Date / notes"/></div>
+      </div>
+
+      <!-- ── PAYMENT AT RO ── -->
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#4a0070;margin:12px 0 8px;padding-bottom:4px;border-bottom:1.5px solid #ffccff;">🏛 Payment at RO</div>
+      <div class="frow">
+        <div class="fld"><label>RFQ Submitted</label><input id="f-ro-rfq" type="text" placeholder="Date / notes"/></div>
+        <div class="fld"><label>PO Received</label><input id="f-ro-por" type="text" placeholder="Date / notes"/></div>
+      </div>
+      <div class="frow">
+        <div class="fld"><label>PO Submitted</label><input id="f-ro-pos" type="text" placeholder="Date / notes"/></div>
+        <div class="fld"><label>Supplies Delivered</label><input id="f-ro-sup" type="text" placeholder="Date / notes"/></div>
+      </div>
+      <div class="fld"><label>IAR, Billing / Sales Invoice, etc. Submitted</label><input id="f-ro-iar" type="text" placeholder="Date / notes"/></div>
+
+      <!-- ── STATUS ── -->
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#15803d;margin:12px 0 8px;padding-bottom:4px;border-bottom:1.5px solid #e2efda;">✅ Status</div>
+      <div class="fld"><label>Status / Remarks</label>
+        <select id="f-status">
+          <option>Pending</option>
+          <option>Processing</option>
+          <option>To be processed monthly</option>
+          <option>To be delivered 2nd qrtr</option>
+          <option>To be delivered 3rd qrtr</option>
+          <option>Completed</option>
+          <option>Completed. For reimbursement</option>
+          <option>No update</option>
+          <option>Cancelled</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" id="modal-cancel">Cancel</button>
+      <button class="btn-save" id="btn-save">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="overlay" id="del-ov">
+  <div class="modal modal-sm">
+    <div class="modal-hd"><div class="modal-title" style="color:#ef4444">Delete Entry</div><button class="modal-x" id="del-x">✕</button></div>
+    <p class="del-msg">Are you sure you want to permanently delete this request?</p>
+    <div class="modal-ft"><button class="btn-cancel" id="del-cancel">Cancel</button><button class="btn-del-ok" id="btn-del-ok">Delete</button></div>
+  </div>
+</div>
+
+<!-- PRINT FORM MODAL -->
+<div class="overlay" id="form-modal-ov">
+  <div class="modal" style="max-width:95%;width:95vw;height:95vh;overflow-y:auto;max-height:95vh;">
+    <div class="modal-hd" style="padding:15px 20px;margin-bottom:0;position:sticky;top:0;background:white;z-index:100;">
+      <div class="modal-title">Form Preview</div>
+      <button class="modal-x" id="form-modal-x">✕</button>
+    </div>
+    <div id="form-modal-content" style="padding:20px;background:white;overflow-x:auto;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     RECORDS WINDOW
+══════════════════════════════════════════ -->
+<div id="records-ov">
+  <div class="records-win">
+    <div class="rec-header">
+      <div class="rec-header-left">
+        <div>
+          <div class="rec-title">📊 Tracking of Requests</div>
+          <div class="rec-subtitle">PSTC-AKLAN · DOST Regional Office VI</div>
+        </div>
+        <span id="rec-summary"></span>
+      </div>
+      <button class="rec-close" id="records-close">✕</button>
+    </div>
+    <div class="rec-body">
+      <table class="rec-table">
+        <!-- GROUP HEADERS -->
+        <thead>
+          <tr class="grp-head">
+            <th class="gh-req" colspan="8">Request</th>
+            <th class="gh-date" colspan="12">DATE RECORD</th>
+            <th class="gh-stat" colspan="2">Status / Remarks</th>
+          </tr>
+          <tr class="sub-head">
+            <!-- Request cols (A-H) -->
+            <th class="sh-req" colspan="8"></th>
+            <!-- Date Record sub-groups -->
+            <th class="sh-date" colspan="4"></th>
+            <th class="sh-fas"  colspan="2">FAS</th>
+            <th class="sh-pc"   colspan="2">Petty Cash Fund</th>
+            <th class="sh-ro"   colspan="4">Payment at RO</th>
+            <!-- status -->
+            <th class="sh-stat" colspan="2"></th>
+          </tr>
+          <tr class="col-head">
+            <th class="ch-req"  style="min-width:36px">#</th>
+            <th class="ch-req"  style="min-width:46px">Type<br>(PR/RFS)</th>
+            <th class="ch-req"  style="min-width:110px">Number</th>
+            <th class="ch-req"  style="min-width:80px">Date</th>
+            <th class="ch-req"  style="min-width:160px">Details</th>
+            <th class="ch-req"  style="min-width:90px">Amount<br>(PhP)</th>
+            <th class="ch-req"  style="min-width:90px">Revised<br>Amount (PhP)</th>
+            <th class="ch-req"  style="min-width:110px">Requested By:</th>
+            <th class="ch-req"  style="min-width:120px">Fund Source<br>(Petty Cash, Industry, CEST, etc.)</th>
+            <th class="ch-date" style="min-width:90px">Submitted<br>Online</th>
+            <th class="ch-date" style="min-width:110px">Forwarded to<br>RO/Through</th>
+            <th class="ch-date" style="min-width:90px">Received<br>by TO</th>
+            <th class="ch-date" style="min-width:90px">Received<br>by FAS</th>
+            <th class="ch-fas"  style="min-width:90px">Supplies<br>Delivered</th>
+            <th class="ch-fas"  style="min-width:90px">Tracked<br>Received</th>
+            <th class="ch-pc"   style="min-width:90px">RFQ<br>Processed</th>
+            <th class="ch-pc"   style="min-width:110px">Sales<br>Invoice/ARE</th>
+            <th class="ch-ro"   style="min-width:90px">RFQ<br>Submitted</th>
+            <th class="ch-ro"   style="min-width:90px">PO<br>Received</th>
+            <th class="ch-ro"   style="min-width:90px">PO<br>Submitted</th>
+            <th class="ch-ro"   style="min-width:90px">Supplies<br>Delivered</th>
+            <th class="ch-ro"   style="min-width:140px">IAR, Billing/Sales<br>Invoice, etc. Submitted</th>
+            <th class="ch-stat" style="min-width:130px">Status/Remarks</th>
+            <th class="ch-stat" style="min-width:70px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rec-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="t-icon">✅</span><span id="t-msg">Done!</span></div>
+<script src="app.js"></script>
+</body>
+</html>

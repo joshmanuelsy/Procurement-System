@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Purchase Request – PSTC Aklan</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 10.5pt;
+      background: #d0d0d0;
+      color: #000;
+      padding: 20px;
+    }
+
+    /* ── SHEET (preview card) ── */
+    .sheet {
+      background: #fff;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 12mm 14mm 12mm 14mm;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.22);
+    }
+
+    /* ── APPENDIX ── */
+    .appendix {
+      text-align: right;
+      font-style: italic;
+      font-size: 9pt;
+      margin-bottom: 2px;
+    }
+
+    /* ── TITLE ── */
+    .pr-title {
+      text-align: center;
+      font-size: 14pt;
+      font-weight: bold;
+      text-decoration: underline;
+      letter-spacing: 1px;
+      margin-top: -8px;
+      margin-bottom: 24px;
+    }
+
+    /* ── ENTITY ROW ── */
+    .entity-row {
+      display: flex;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 10pt;
+    }
+    .entity-row .lbl       { font-weight: bold; white-space: nowrap; margin-right: 3px; }
+    .entity-row .entity-name { font-weight: bold; text-decoration: underline; flex: 1; font-size: 8.5pt; }
+    .entity-row .fc-lbl    { font-weight: bold; white-space: nowrap; margin: 0 4px 0 16px; }
+    .entity-row .fc-val    { border-bottom: 1.5px solid #000; min-width: 36px; padding: 0 3px; }
+    .entity-row .fc-val input {
+      border: none; outline: none; font-family: inherit; font-size: inherit;
+      font-weight: bold; width: 44px; text-align: center; background: transparent;
+    }
+
+    /* ── MAIN TABLE ── */
+    .pr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10pt;
+    }
+    .pr-table td, .pr-table th {
+      border: 1px solid #000;
+      padding: 2px 4px;
+      vertical-align: middle;
+    }
+    .pr-table th {
+      font-weight: bold;
+      text-align: center;
+      font-size: 10pt;
+      padding: 4px 3px;
+      line-height: 1.3;
+    }
+
+    /* Column widths — match photo proportions */
+    .col-stock { width: 14%; text-align: center; }
+    .col-unit  { width: 11%; text-align: center; }
+    .col-desc  { width: 37%; }
+    .col-qty   { width: 9%;  text-align: center; }
+    .col-ucost { width: 14%; text-align: right; }
+    .col-tcost { width: 14%; text-align: right; }
+
+    /* Item row height — compact like the physical form */
+    #item-rows tr { height: 22px; }
+    #item-rows td { padding: 1px 4px; }
+
+    /* All inputs inside table */
+    .pr-table input[type="text"],
+    .pr-table input[type="number"],
+    .pr-table input[type="date"],
+    .pr-table textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: inherit;
+      background: transparent;
+      padding: 0 1px;
+      resize: none;
+    }
+    .pr-table input[type="number"]            { text-align: right; }
+    .pr-table input[type="number"].qty-input  { text-align: center; }
+    .pr-table input:focus,
+    .pr-table textarea:focus                  { background: #eef4ff; }
+    .pr-table input[readonly] {
+      pointer-events: none; font-weight: bold;
+      text-align: right; background: transparent;
+    }
+
+    /* rc-empty: left two cells on RC row have no top/right border */
+    .rc-empty {
+      border-top: none !important;
+      border-right: none !important;
+      border-left: 1px solid #000 !important;
+      border-bottom: 1px solid #000 !important;
+    }
+
+    /* Charge-to */
+    .chargeto-cell { text-align: center; font-size: 9.5pt; vertical-align: middle; }
+    .chargeto-cell textarea {
+      text-align: center; font-size: 9.5pt;
+      border: none; outline: none; background: transparent;
+      width: 100%; resize: none;
+    }
+
+    /* TOTAL */
+    .total-lbl { text-align: right; font-weight: bold; }
+
+    /* Purpose */
+    .purpose-cell { vertical-align: top; padding: 4px 5px; }
+
+    /* ── SIGNATURE TABLE ── */
+    .sig-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 10pt;
+    }
+    .sig-table td { border: 1px solid #000; padding: 3px 7px; vertical-align: top; }
+    .sig-table input[type="text"] {
+      border: none; border-bottom: 1px solid #000;
+      outline: none; font-family: inherit; font-size: inherit;
+      width: 100%; background: transparent;
+    }
+    .sig-name { font-weight: bold; margin-top: 2px; }
+
+    /* ── BUTTONS ── */
+    .btn-group {
+      margin: 16px 0 8px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 8px 20px;
+      border: none; border-radius: 5px;
+      font-size: 13px; font-family: 'Segoe UI', Arial, sans-serif;
+      cursor: pointer; color: #fff; font-weight: 500;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:hover        { opacity: .87; transform: translateY(-1px); }
+    .btn-add          { background: #16a34a; }
+    .btn-remove       { background: #ef4444; }
+    .btn-print        { background: #2563eb; }
+    .btn-cancel       { background: #6b7280; }
+  </style>
+</head>
+<body>
+
+  <div class="sheet">
+
+    <div class="appendix"><i>Appendix 60</i></div>
+    <div class="pr-title">PURCHASE REQUEST</div>
+
+    <!-- Entity Name / Fund Cluster -->
+    <div class="entity-row">
+      <span class="lbl">Entity Name:&nbsp;</span>
+      <span class="entity-name">DEPARTMENT OF SCIENCE AND TECHNOLOGY VI</span>
+      <span class="fc-lbl">Fund Cluster:</span>
+      <span class="fc-val"><input type="text" id="fund-cluster" value="01"></span>
+    </div>
+
+    <!-- ── MAIN TABLE ── -->
+    <table class="pr-table">
+
+      <!-- Office / PR No. / Date -->
+      <tr>
+        <td colspan="2" style="font-weight:bold; vertical-align:top; width:22%;">
+          Office/Section :<br>
+          <input type="text" id="office-section" value="PSTO-AKLAN">
+        </td>
+        <td colspan="2" style="font-weight:bold; vertical-align:top; width:37%;">
+          PR No. :<br>
+          <input type="text" id="pr-no" placeholder="e.g. 2026-03-001">
+        </td>
+        <td colspan="2" style="font-weight:bold; white-space:nowrap; width:27%;">
+          Date: <input type="date" id="pr-date" style="width:auto;">
+        </td>
+      </tr>
+
+      <!-- Responsibility Center Code -->
+      <tr>
+        <td colspan="2" class="rc-empty"></td>
+        <td colspan="4" style="font-weight:bold;">
+          Responsibility Center Code :&nbsp;
+          <input type="text" id="rc-code" value="19-001-03-00006" style="width:auto; font-weight:bold;">
+        </td>
+      </tr>
+
+      <!-- Column headers -->
+      <tr>
+        <th class="col-stock">Stock/<br>Property No.</th>
+        <th class="col-unit">Unit</th>
+        <th class="col-desc">Item Description</th>
+        <th class="col-qty">Quantity</th>
+        <th class="col-ucost">Unit Cost</th>
+        <th class="col-tcost">Total Cost</th>
+      </tr>
+
+      <!-- Dynamic item rows (init to 8) -->
+      <tbody id="item-rows"></tbody>
+
+      <!-- Charge to -->
+      <tr>
+        <td colspan="6" class="chargeto-cell">
+          Charge to:<br>
+          <textarea id="charge-to" rows="3">2026 Implementation of DOST-SEI Undergraduate Scholarship Programs in Region VI</textarea>
+        </td>
+      </tr>
+
+      <!-- TOTAL -->
+      <tr>
+        <td colspan="5" class="total-lbl">TOTAL</td>
+        <td style="text-align:right; font-weight:bold;">
+          <input type="text" id="grand-total" readonly value="0.00">
+        </td>
+      </tr>
+
+      <!-- Purpose -->
+      <tr>
+        <td colspan="6" class="purpose-cell">
+          <b>Purpose:</b>
+          <textarea id="purpose" rows="3" style="display:block;width:100%;border:none;outline:none;font-family:inherit;font-size:inherit;background:transparent;resize:vertical;margin-top:2px;">To be served to scholar-volunteers during the 2026 DOST-SEI Undergraduate Scholarship Examination on Feb. 21-22, 2026 at the province of Aklan.</textarea>
+        </td>
+      </tr>
+    </table>
+
+    <!-- ── SIGNATURES ── -->
+    <table class="sig-table">
+      <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+      <tr>
+        <td style="font-weight:bold;">Requested by:</td>
+        <td style="font-weight:bold;">Approved by:</td>
+      </tr>
+      <tr>
+        <td>Signature :&nbsp;<input type="text" id="req-sig"></td>
+        <td><input type="text" id="appr-sig"></td>
+      </tr>
+      <tr>
+        <td>
+          <span style="font-weight:normal;">Printed Name :&nbsp;</span><input type="text" id="req-name" value="EUNICE RAIZA R. PANAGSAGAN" style="width:calc(100% - 105px); font-weight:bold; display:inline; border:none; border-bottom:1px solid #000; outline:none; font-family:inherit; font-size:inherit; background:transparent;">
+        </td>
+        <td>
+          <input type="text" id="approved-by" value="DYNA ROSE R. GUBATANGA" style="width:100%; font-weight:bold; border:none; border-bottom:1px solid #000; outline:none; font-family:inherit; font-size:inherit; background:transparent;">
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <span style="font-weight:normal;">Designation :&nbsp;</span><input type="text" id="req-desig" value="SRS I" style="width:calc(100% - 90px); display:inline; border:none; border-bottom:1px solid #000; outline:none; font-family:inherit; font-size:inherit; background:transparent;">
+        </td>
+        <td>
+          <input type="text" id="appr-desig" value="Aklan PSTD" style="width:100%; border:none; border-bottom:1px solid #000; outline:none; font-family:inherit; font-size:inherit; background:transparent;">
+        </td>
+      </tr>
+    </table>
+
+  </div><!-- /sheet -->
+
+  <!-- Buttons (never printed — they live outside the sheet, in the app modal) -->
+  <div class="btn-group">
+    <button class="btn btn-add"    onclick="addItemRow()">➕ Add Row</button>
+    <button class="btn btn-remove" onclick="removeLastRow()">➖ Remove Row</button>
+    <button class="btn btn-print"  onclick="printPRForm()">🖨️ Print Form</button>
+    <button class="btn btn-cancel" onclick="closePRForm()">✖ Cancel</button>
+  </div>
+
+  <script>
+    // ── Create one item row ──
+    function createItemRow() {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="col-stock" style="text-align:center;">
+          <input type="text">
+        </td>
+        <td class="col-unit" style="text-align:center;">
+          <input type="text">
+        </td>
+        <td class="col-desc">
+          <input type="text" style="width:100%;">
+        </td>
+        <td class="col-qty">
+          <input type="number" step="1" min="0" class="qty-input" style="text-align:center; width:100%;">
+        </td>
+        <td class="col-ucost">
+          <input type="number" step="0.01" min="0" class="unit-cost" style="text-align:right; width:100%;">
+        </td>
+        <td class="col-tcost">
+          <input type="number" step="0.01" min="0" class="row-total" readonly style="text-align:right; width:100%; font-weight:bold;">
+        </td>
+      `;
+      return tr;
+    }
+
+    // ── Auto-calculate row total ──
+    function attachRowListeners(row) {
+      const qty   = row.querySelector('.qty-input');
+      const cost  = row.querySelector('.unit-cost');
+      const total = row.querySelector('.row-total');
+      function calc() {
+        total.value = ((parseFloat(qty.value) || 0) * (parseFloat(cost.value) || 0)).toFixed(2);
+        updateGrandTotal();
+      }
+      qty.addEventListener('input',  calc);
+      cost.addEventListener('input', calc);
+    }
+
+    // ── Recalculate grand total ──
+    function updateGrandTotal() {
+      let sum = 0;
+      document.querySelectorAll('.row-total').forEach(f => { sum += parseFloat(f.value) || 0; });
+      document.getElementById('grand-total').value = sum.toFixed(2);
+    }
+
+    // ── Add / Remove rows ──
+    function addItemRow() {
+      const tbody = document.getElementById('item-rows');
+      const row = createItemRow();
+      tbody.appendChild(row);
+      attachRowListeners(row);
+      updateGrandTotal();
+    }
+
+    function removeLastRow() {
+      const tbody = document.getElementById('item-rows');
+      if (tbody.children.length > 1) {
+        tbody.removeChild(tbody.lastElementChild);
+        updateGrandTotal();
+      }
+    }
+
+    // ── PRINT — opens a clean new window with only the form content ──
+    function printPRForm() {
+      // Collect all current field values
+      function val(id) {
+        const el = document.getElementById(id);
+        return el ? (el.value || '') : '';
+      }
+
+      // Collect item rows
+      const rows = Array.from(document.querySelectorAll('#item-rows tr'));
+      const rowsHTML = rows.map(tr => {
+        const inputs = tr.querySelectorAll('input');
+        return `<tr>
+          <td style="text-align:center; border:1px solid #000; padding:1px 4px; height:20px;">${inputs[0]?.value || ''}</td>
+          <td style="text-align:center; border:1px solid #000; padding:1px 4px;">${inputs[1]?.value || ''}</td>
+          <td style="border:1px solid #000; padding:1px 4px;">${inputs[2]?.value || ''}</td>
+          <td style="text-align:center; border:1px solid #000; padding:1px 4px;">${inputs[3]?.value || ''}</td>
+          <td style="text-align:right;  border:1px solid #000; padding:1px 4px;">${inputs[4]?.value ? Number(inputs[4].value).toLocaleString('en-PH', {minimumFractionDigits:2}) : ''}</td>
+          <td style="text-align:right;  border:1px solid #000; padding:1px 4px; font-weight:bold;">${inputs[5]?.value ? Number(inputs[5].value).toLocaleString('en-PH', {minimumFractionDigits:2}) : ''}</td>
+        </tr>`;
+      }).join('');
+
+      const grandTotal = parseFloat(val('grand-total')) || 0;
+
+      const printHTML = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Purchase Request</title>
+  <style>
+    @page { size: A4 portrait; margin: 15mm 18mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Times New Roman', Times, serif; font-size: 10.5pt; color: #000; }
+    .appendix { text-align:right; font-style:italic; font-size:9pt; margin-bottom:2px; }
+    .pr-title  { text-align:center; font-size:14pt; font-weight:bold; text-decoration:underline; letter-spacing:1px; margin-bottom:8px; }
+    .entity-row { display:flex; align-items:baseline; margin-bottom:6px; font-size:10pt; }
+    .entity-row .lbl { font-weight:bold; white-space:nowrap; margin-right:3px; }
+    .entity-row .ename { font-weight:bold; text-decoration:underline; flex:1; }
+    .entity-row .fclbl { font-weight:bold; white-space:nowrap; margin:0 4px 0 16px; }
+    .entity-row .fcval { border-bottom:1.5px solid #000; min-width:36px; padding:0 3px; font-weight:bold; }
+    table { width:100%; border-collapse:collapse; font-size:10pt; }
+    td, th { border:1px solid #000; padding:2px 4px; vertical-align:middle; }
+    th { font-weight:bold; text-align:center; padding:4px 3px; line-height:1.3; }
+    .rc-empty { border-top:none !important; border-right:none !important; border-left:1px solid #000 !important; border-bottom:1px solid #000 !important; }
+    .no-border { border:none !important; }
+    .sig-table td { padding:3px 7px; vertical-align:top; }
+    .sig-name { font-weight:bold; }
+  </style>
+</head>
+<body>
+  <div class="appendix"><i>Appendix 60</i></div>
+  <div class="pr-title">PURCHASE REQUEST</div>
+
+  <div class="entity-row">
+    <span class="lbl">Entity Name:&nbsp;</span>
+    <span class="ename">DEPARTMENT OF SCIENCE AND TECHNOLOGY VI</span>
+    <span class="fclbl">Fund Cluster:</span>
+    <span class="fcval">${val('fund-cluster')}</span>
+  </div>
+
+  <table>
+    <tr>
+      <td colspan="2" style="font-weight:bold; vertical-align:top; width:22%;">
+        Office/Section :<br>${val('office-section')}
+      </td>
+      <td colspan="2" style="font-weight:bold; vertical-align:top; width:37%;">
+        PR No. :<br>${val('pr-no')}
+      </td>
+      <td colspan="2" style="font-weight:bold; white-space:nowrap; width:27%;">Date: ${val('pr-date')}</td>
+    </tr>
+    <tr>
+      <td colspan="2" class="rc-empty"></td>
+      <td colspan="4" style="font-weight:bold;">
+        Responsibility Center Code :&nbsp;${val('rc-code')}
+      </td>
+    </tr>
+    <tr>
+      <th style="width:14%;">Stock/<br>Property No.</th>
+      <th style="width:8%;">Unit</th>
+      <th style="width:37%;">Item Description</th>
+      <th style="width:9%;">Quantity</th>
+      <th style="width:14%;">Unit Cost</th>
+      <th style="width:14%;">Total Cost</th>
+    </tr>
+    ${rowsHTML}
+    <tr>
+      <td colspan="6" style="text-align:center; font-size:9.5pt;">
+        Charge to:<br>${val('charge-to')}
+      </td>
+    </tr>
+    <tr>
+      <td colspan="5" style="text-align:right; font-weight:bold;">TOTAL</td>
+      <td style="text-align:right; font-weight:bold;">${grandTotal.toLocaleString('en-PH', {minimumFractionDigits:2})}</td>
+    </tr>
+    <tr>
+      <td colspan="6" style="vertical-align:top; padding:4px 5px;">
+        <b>Purpose:</b><br>${val('purpose')}
+      </td>
+    </tr>
+  </table>
+
+  <table style="margin-top:-1px;">
+    <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+    <tr>
+      <td style="font-weight:bold;">Requested by:</td>
+      <td style="font-weight:bold;">Approved by:</td>
+    </tr>
+    <tr>
+      <td style="height:36px;">Signature :&nbsp;${val('req-sig')}</td>
+      <td>${val('appr-sig')}</td>
+    </tr>
+    <tr>
+      <td>Printed Name :<br><span class="sig-name">${val('req-name')}</span></td>
+      <td><span class="sig-name" style="display:block; margin-top:14px;">${val('approved-by')}</span></td>
+    </tr>
+    <tr>
+      <td>Designation :<br>${val('req-desig')}</td>
+      <td><span style="display:block; margin-top:14px;">${val('appr-desig')}</span></td>
+    </tr>
+  </table>
+
+  <script>
+    window.onload = function() {
+      window.print();
+      setTimeout(function() { window.close(); }, 800);
+    };
+  <\/script>
+</body>
+</html>`;
+
+      const pw = window.open('', '_blank', 'width=900,height=700');
+      if (pw) {
+        pw.document.write(printHTML);
+        pw.document.close();
+      }
+    }
+
+    // ── Cancel: close modal or go back ──
+    function closePRForm() {
+      const overlay =
+        (window.parent && window.parent.document.getElementById('form-modal-ov')) ||
+        document.getElementById('form-modal-ov');
+      if (overlay) {
+        overlay.classList.remove('open');
+      } else if (window.history.length > 1) {
+        window.history.back();
+      }
+    }
+
+    // ── Init 8 blank rows on load ──
+    function initPRForm() {
+      const tbody = document.getElementById('item-rows');
+      if (!tbody || tbody.children.length > 0) return;
+      for (let i = 0; i < 8; i++) {
+        const row = createItemRow();
+        tbody.appendChild(row);
+        attachRowListeners(row);
+      }
+      updateGrandTotal();
+    }
+
+    window.onload = initPRForm;
+    initPRForm();
+  </script>
+</body>
+</html>
